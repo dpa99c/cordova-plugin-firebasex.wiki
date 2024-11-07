@@ -41,3 +41,33 @@ Click on the Product menu while holding down the Option (Alt) key and choose Cle
 ```
 rm -Rf ~/Library/Developer/Xcode/DerivedData/
 ```
+
+## (iOS) Setting iOS Deployment Target
+
+The deployment target must be specified in `config.xml` and match that which is specified by the version of the Firebase iOS SDK the plugin is using, otherwise this can [cause app crashes](https://github.com/dpa99c/cordova-plugin-firebasex/issues/860).
+
+If you didn't [specify a version of the Firebase iOS SDK using the `IOS_FIREBASE_SDK_VERSION`](https://github.com/dpa99c/cordova-plugin-firebasex?tab=readme-ov-file#specifying-ios-library-versions), see the plugin's `plugin.xml` for the default version.
+
+Then find the deployment version for that version of the Firebase iOS SDK. 
+
+For example, for v11.4.2, look here:
+https://github.com/CocoaPods/Specs/blob/master/Specs/0/3/5/Firebase/11.4.2/Firebase.podspec.json
+
+Look through `platforms.ios` for the various components and find the highest value:
+```
+"platforms": {
+  "ios": "13.0"
+}
+```
+So for Firebase iOS SDK v11.4.2, the deployment target is 13.0, so in `config.xml` we must set:
+
+```
+ <platform name="ios">
+    <preference name="deployment-target" value="13.0"/>
+</platform>
+```
+
+Run `cordova prepare ios` to apply the change but if you encounter issues, remove and re-add the iOS platform:
+```
+cordova platform rm ios --nosave && cordova platform add ios --nosave
+```
